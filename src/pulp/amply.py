@@ -470,7 +470,8 @@ else:
             curr_dict[symbol_path[-1]] = value
 
         def __getitem__(self, key):
-            return access_data(self.data, key, self.default)
+            """TODO: Implement this function"""
+            pass
 
         def __repr__(self):
             return '<%s: %s>' % (self.__class__.__name__, self.data)
