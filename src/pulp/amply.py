@@ -414,6 +414,27 @@ else:
 
     class ParamObject(AmplyObject):
 
+        def setValue(self, symbols, value):
+            if value == '.':
+                value = self.default
+
+            assert len(symbols) == len(self.free_indices)
+            symbol_path = self.current_slice
+            for index, symbol in zip(self.free_indices, symbols):
+                symbol_path[index] = symbol
+
+            curr_dict = self.data
+            for symbol in symbol_path[:-1]:
+                if symbol not in curr_dict:
+                    curr_dict[symbol] = {}
+                curr_dict = curr_dict[symbol]
+            curr_dict[symbol_path[-1]] = value
+
+        def _setSlice(self, slice):
+            self.current_slice = list(slice.components) #copy
+            self.free_indices = [i for i, v in enumerate(self.current_slice)
+                                 if v == '*']
+
         def __init__(self, subscripts=0, default=NoDefault):
             self.subscripts = subscripts
             self.default = default
@@ -422,6 +443,9 @@ else:
 
             # initial slice is all *'s
             self._setSlice(SliceRecord(['*'] * self.subscripts))
+
+        def __repr__(self):
+            return '<%s: %s>' % (self.__class__.__name__, self.data)
 
         def addData(self, data, default=0):
 
@@ -448,39 +472,15 @@ else:
                         for col_symbol, value in list(record_data[row_symbol].items()):
                             self.setValue((row_symbol, col_symbol), _v(value))
 
-        def _setSlice(self, slice):
-            self.current_slice = list(slice.components) #copy
-            self.free_indices = [i for i, v in enumerate(self.current_slice)
-                                 if v == '*']
-
-        def setValue(self, symbols, value):
-            if value == '.':
-                value = self.default
-
-            assert len(symbols) == len(self.free_indices)
-            symbol_path = self.current_slice
-            for index, symbol in zip(self.free_indices, symbols):
-                symbol_path[index] = symbol
-
-            curr_dict = self.data
-            for symbol in symbol_path[:-1]:
-                if symbol not in curr_dict:
-                    curr_dict[symbol] = {}
-                curr_dict = curr_dict[symbol]
-            curr_dict[symbol_path[-1]] = value
-
         def __getitem__(self, key):
-            return access_data(self.data, key, self.default)
-
-        def __repr__(self):
-            return '<%s: %s>' % (self.__class__.__name__, self.data)
-
-        def __eq__(self, other):
-            return self.data == other
+            """TODO: Implement this function"""
+            pass
 
         def __ne__(self, other):
             return self.data != other
 
+        def __eq__(self, other):
+            return self.data == other
 
     class SetObject(AmplyObject):
 
