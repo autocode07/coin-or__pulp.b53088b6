@@ -437,9 +437,9 @@ else:
                     # a plain data record
                     rec_len = len(self.free_indices) + 1
                     if len(record) % rec_len != 0:
-                        raise AmplyError("Incomplete data record, expecting %d"
-                                         " subscripts per value" %
-                                         len(self.free_indices))
+                        raise AmplyError(len(self.free_indices) %
+                                         "Incomplete data record, expecting %d"
+                                         " subscripts per value")
                     for c in chunk(record, len(self.free_indices) + 1):
                         self.setValue(c[:-1], _v(c[-1]))
                 elif isinstance(record, TabularRecord):
