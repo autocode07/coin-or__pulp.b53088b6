@@ -172,10 +172,10 @@ else:
         """
 
         def __init__(self, tokens):
-            assert (tokens[0] == 'set')
+            assert(tokens[0] == 'set')
             self.name = tokens[1]
+            self.subscripts = tokens.get('subscripts', [])
             self.dimen = tokens.get('dimen', None)
-            self.subscripts = len(tokens.get('subscripts', ()))
 
         def __repr__(self): # pragma: no cover
             return '<%s: %s[%s]>' % (self.__class__.__name__, self.name,
